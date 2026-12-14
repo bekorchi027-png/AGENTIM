@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qo'llanma — Agentim</title>
+<meta name="description" content="Agentim qo'llanmasi: Telegram bot token olish, bepul Gemini va Groq kalitini olish, agentni ishga tushirish.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .doc { max-width: 760px; margin: 0 auto; }
+  .doc h2 { margin: 36px 0 10px; scroll-margin-top: 80px; }
+  .doc ol, .doc ul { padding-left: 22px; line-height: 1.7; }
+  .doc li { margin: 6px 0; }
+  .doc code { background: var(--soft); padding: 2px 6px; border-radius: 6px; font-size: .92em; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="mark">A</span> Agentim</a>
+    <nav class="nav"><a class="btn sm" href="/app.html">Kabinet</a></nav>
+  </div>
+</header>
+
+<main class="wrap page doc">
+  <h1>Qo'llanma</h1>
+  <p class="hint">Agentingizni 5 daqiqada ishga tushirish uchun kerak bo'lgan hamma narsa. Hammasi bepul.</p>
+  <div class="toc">
+    <a class="chip" href="#token">1. Bot token</a>
+    <a class="chip" href="#gemini">2. Gemini kaliti</a>
+    <a class="chip" href="#ulash">3. Saytga qo'shish</a>
+    <a class="chip" href="#ishlatish">4. Ishlatish</a>
+    <a class="chip" href="#mcp">Qo'shimcha xizmatlar</a>
+    <a class="chip" href="#cheklov">Cheklovlar</a>
+  </div>
+
+  <h2 id="token">1. Telegram bot token olish</h2>
+  <ol>
+    <li>Telegram'da <a href="https://t.me/BotFather" target="_blank">@BotFather</a> ni oching va <b>Start</b> bosing.</li>
+    <li><code>/newbot</code> deb yozing.</li>
+    <li>Botga nom bering, masalan: <i>Mening yordamchim</i>.</li>
+    <li>Username bering. U <b>bot</b> bilan tugashi kerak, masalan: <i>mening_yordamchim_bot</i>.</li>
+    <li>BotFather uzun kod yuboradi, masalan <code>123456789:AAH...</code>. Mana shu <b>token</b>. Uni nusxalab oling.</li>
+  </ol>
+  <div class="alert warn">Tokenni hech kimga bermang. U bor odam botingizni boshqara oladi. Agar tarqalib ketsa, BotFather'da <code>/revoke</code> qilib yangisini oling.</div>
+
+  <h2 id="gemini">2. Bepul AI kaliti olish (Google Gemini)</h2>
+  <ol>
+    <li><a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> sahifasini oching va Google hisobingiz bilan kiring.</li>
+    <li><b>Create API key</b> tugmasini bosing.</li>
+    <li>Paydo bo'lgan kalitni (<code>AIza...</code> bilan boshlanadi) nusxalab oling.</li>
+  </ol>
+  <p><b>Muqobil: Groq</b> (juda tez, bepul): <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a> → <b>Create API Key</b>. Groq ovozli xabarlarni ham matnga aylantiradi.</p>
+  <p class="hint">Gemini rasm, PDF, ovoz va videoni to'g'ridan-to'g'ri tushunadi, shuning uchun u tavsiya etiladi.</p>
+
+  <h2 id="ulash">3. Agentni saytga qo'shish</h2>
+  <ol>
+    <li><a href="/app.html">Kabinet</a>ga kiring (birinchi marta bo'lsa, email va parol bilan ro'yxatdan o'ting).</li>
+    <li><b>+ Yangi agent</b> ni bosing.</li>
+    <li>Nom, Telegram token va AI kalitini qo'ying.</li>
+    <li>Xohlasangiz, agent kim bo'lishini yozing (o'qituvchi, sotuvchi, kotib...). Tayyor namunalardan birini bosish ham mumkin.</li>
+    <li><b>Saqlash va ishga tushirish</b> ni bosing. Sayt kalitni tekshiradi va botni Telegram'ga o'zi ulaydi.</li>
+  </ol>
+
+  <h2 id="ishlatish">4. Ishlatish</h2>
+  <ul>
+    <li>Telegram'da botingizni ochib <code>/start</code> bosing va oddiy xabar yozing.</li>
+    <li><b>Hujjat:</b> "Iqtisodiyotdan 10 betlik referat yoz", "7 slaydli taqdimot tayyorla", "Xarajatlar jadvalini Excel'da tuz", "Shuni PDF qil".</li>
+    <li><b>O'z talablaringiz:</b> "Arial 12, 1 interval, sahifa raqamisiz" deb yozsangiz, shunday qiladi va eslab qoladi.</li>
+    <li><b>Fayl o'qish:</b> PDF, Word, Excel yoki rasm yuborib "shuni qisqacha tushuntir" deng.</li>
+    <li><b>Ovozli xabar:</b> gapiring, bot tushunadi.</li>
+    <li><b>Rasm:</b> "Samarqand Registon maydoni rasmini chiz".</li>
+    <li><b>Buyruqlar:</b> <code>/yangi</code> yangi suhbat, <code>/sozlamalar</code> hujjat sozlamalari, <code>/yordam</code> yordam.</li>
+    <li>Guruhda bot faqat uni belgilasangiz (@bot_nomi) yoki uning xabariga javob yozsangiz gapiradi.</li>
+    <li>Kabinetdagi <b>Sinab ko'rish</b> tugmasi orqali saytning o'zida ham gaplashish mumkin.</li>
+  </ul>
+
+  <h2 id="mcp">Qo'shimcha xizmatlar (MCP)</h2>
+  <p>Agentga tashqi xizmatlarni o'z kalitingiz bilan ulashingiz mumkin. Masalan, <b>ElevenLabs</b> orqali ovoz, musiqa yoki video yaratish.</p>
+  <ol>
+    <li>Xizmatning qo'llanmasidan uning <b>MCP server manzili</b>ni (https://... ) va API kalitini oling.</li>
+    <li>Kabinetda agentingizni oching → <b>Qo'shimcha xizmatlar</b> → <b>+ Xizmat qo'shish</b>.</li>
+    <li>Manzil va kalitni qo'yib, <b>Tekshirish va qo'shish</b> ni bosing.</li>
+  </ol>
+  <div class="alert warn">Video va ba'zi ovoz xizmatlari pullik. Ular sizning xizmat hisobingizdagi limitdan foydalanadi.</div>
+
+  <h2 id="cheklov">Cheklovlar (bepul tariflarda)</h2>
+  <ul>
+    <li><b>Gemini bepul tarifi</b>: daqiqasiga va kuniga so'rovlar soni cheklangan. Limit tugasa, bot "biroz kuting" deydi.</li>
+    <li><b>Rasm (Pollinations)</b>: kalitsiz ishlaydi, lekin ko'p odam bir vaqtda so'rasa, navbat bo'ladi.</li>
+    <li><b>Video</b>: faqat pullik MCP xizmati orqali.</li>
+    <li><b>Fayl hajmi</b>: Telegram'da 20 MB gacha, saytdagi chatda 3 MB gacha.</li>
+    <li><b>PDF</b> shrifti DejaVu (o'zbek va rus harflarini to'g'ri ko'rsatadi). Times New Roman kerak bo'lsa, Word (DOCX) formatini so'rang.</li>
+    <li>Bir chatdan soatiga 60 tagacha so'rov.</li>
+  </ul>
+
+  <h2>Xavfsizlik</h2>
+  <ul>
+    <li>Token va kalitlar bazada shifrlangan holda saqlanadi va hech kimga ko'rsatilmaydi.</li>
+    <li>Botingizni faqat ma'lum odamlar ishlatsin desangiz, agent sozlamalaridagi <b>Kim ishlata oladi</b> bo'limiga ularning username yoki ID'sini yozing.</li>
+  </ul>
+
+  <p style="margin-top:32px"><a class="btn big" href="/app.html?yangi=1">Agent yaratish</a></p>
+</main>
+<footer class="foot"><div class="wrap">© Agentim · <a href="/">Bosh sahifa</a></div></footer>
+</body>
+</html>

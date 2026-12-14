@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kabinet — Agentim</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="mark">A</span> Agentim</a>
+    <nav class="nav">
+      <a class="link hide-sm" href="/qollanma.html" target="_blank">Qo'llanma</a>
+      <a class="link hidden" href="#" id="navBots">Botlarim</a>
+      <button class="btn sm secondary hidden" id="logoutBtn">Chiqish</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page" id="root">
+  <p style="text-align:center;color:var(--muted)">Yuklanmoqda...</p>
+</main>
+
+<template id="tpl-auth">
+  <div class="auth">
+    <div class="card">
+      <h2 style="text-align:center;margin-bottom:12px">Agentim kabineti</h2>
+      <div class="tabs"><button data-tab="register" class="on">Ro'yxatdan o'tish</button><button data-tab="login">Kirish</button></div>
+      <form id="authForm">
+        <div data-only="register"><label class="f">Ismingiz</label><input class="i" name="name" autocomplete="name" placeholder="Masalan: Xalilulloh"></div>
+        <label class="f">Email</label><input class="i" name="email" type="email" autocomplete="email" required placeholder="siz@gmail.com">
+        <label class="f">Parol</label><input class="i" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Kamida 8 ta belgi">
+        <div id="authMsg"></div>
+        <button class="btn big" style="width:100%;margin-top:16px" type="submit">Davom etish</button>
+      </form>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-list">
+  <div class="page-head">
+    <h1>Botlarim</h1>
+    <button class="btn" id="newBot">+ Yangi agent</button>
+  </div>
+  <div id="botList" class="bots"></div>
+</template>
+
+<template id="tpl-edit">
+  <div class="page-head">
+    <h1 id="editTitle">Yangi agent</h1>
+    <button class="btn secondary sm" id="backBtn">← Orqaga</button>
+  </div>
+  <form id="botForm" autocomplete="off">
+    <div class="card">
+      <div class="section-title"><span class="n">1</span><h3>Asosiy</h3></div>
+      <label class="f">Agent nomi</label>
+      <input class="i" name="name" placeholder="Masalan: Mening yordamchim" maxlength="60" required>
+      <label class="f">Telegram bot token <span class="opt">(BotFather bergan)</span></label>
+      <input class="i" name="tg_token" placeholder="123456789:AAH..." spellcheck="false">
+      <div class="help" id="tgHelp">Token olish: Telegram'da <a href="https://t.me/BotFather" target="_blank">@BotFather</a> → /newbot. <a href="/qollanma.html#token" target="_blank">Batafsil</a>. Token qo'yilmasa, agent faqat saytdagi chatda ishlaydi.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="n">2</span><h3>AI (sun'iy intellekt)</h3></div>
+      <label class="f">Xizmat</label>
+      <select class="i" name="provider">
+        <option value="gemini">Google Gemini — bepul, tavsiya etiladi</option>
+        <option value="groq">Groq — bepul, juda tez</option>
+        <option value="openrouter">OpenRouter — bepul modellar</option>
+        <option value="custom">Boshqa (OpenAI-mos API)</option>
+      </select>
+      <label class="f">API kaliti</label>
+      <input class="i" name="api_key" placeholder="Kalitni shu yerga qo'ying" spellcheck="false">
+      <div class="help" id="keyHelp"></div>
+      <div id="baseUrlBox" class="hidden"><label class="f">Base URL</label><input class="i" name="base_url" placeholder="https://.../v1"></div>
+      <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">Qo'shimcha: model nomi</summary>
+        <label class="f">Model <span class="opt">(bo'sh qolsa, eng mosi tanlanadi)</span></label>
+        <input class="i" name="model" list="modelList" placeholder="avtomatik"><datalist id="modelList"></datalist>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="n">3</span><h3>Xarakter va vazifa</h3></div>
+      <p class="hint">Agent kim bo'lishini va qanday gaplashishini yozing. Bo'sh qolsa, umumiy yordamchi bo'ladi.</p>
+      <label class="f">Ko'rsatma <span class="opt">(ixtiyoriy)</span></label>
+      <textarea class="i" name="system_prompt" placeholder="Masalan: Sen tarix o'qituvchisisan. O'quvchilarga sodda tilda tushuntir, har javob oxirida bitta savol ber."></textarea>
+      <div class="suggest" id="presets"></div>
+      <label class="f">/start xabari <span class="opt">(ixtiyoriy)</span></label>
+      <textarea class="i" name="welcome" placeholder="Bo'sh qolsa, agent imkoniyatlari haqida tayyor xabar ko'rsatiladi"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="n">4</span><h3>Hujjat formati (standart)</h3></div>
+      <p class="hint">Foydalanuvchi chatda boshqacha so'rasa, o'shanday qilinadi. Bu faqat boshlang'ich qiymatlar.</p>
+      <div class="row">
+        <div><label class="f">Shrift</label><select class="i" name="ds_font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Verdana</option></select></div>
+        <div><label class="f">O'lcham (pt)</label><input class="i" name="ds_font_size" type="number" min="8" max="40" step="0.5"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Qator oralig'i</label><select class="i" name="ds_line_spacing"><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option></select></div>
+        <div><label class="f">Tekislash</label><select class="i" name="ds_align"><option value="justify">Ikki tomonga</option><option value="left">Chapga</option><option value="center">Markazga</option></select></div>
+      </div>
+      <label class="f">Hoshiyalar (sm): yuqori, pastki, chap, o'ng</label>
+      <div class="row3">
+        <input class="i" name="ds_m_top" type="number" step="0.1" min="0.5" max="6">
+        <input class="i" name="ds_m_bottom" type="number" step="0.1" min="0.5" max="6">
+        <input class="i" name="ds_m_left" type="number" step="0.1" min="0.5" max="6">
+        <input class="i" name="ds_m_right" type="number" step="0.1" min="0.5" max="6">
+      </div>
+      <div class="row">
+        <div><label class="f">Xatboshi (sm)</label><input class="i" name="ds_indent" type="number" step="0.05" min="0" max="5"></div>
+        <div><label class="f">Sahifa raqami joyi</label><select class="i" name="ds_pn_pos"><option value="bottom-center">Pastda, o'rtada</option><option value="bottom-right">Pastda, o'ngda</option><option value="top-right">Tepada, o'ngda</option></select></div>
+      </div>
+      <label class="check"><input type="checkbox" name="ds_page_numbers"> Sahifa raqamini qo'yish</label>
+      <label class="check"><input type="checkbox" name="ds_title_page"> Alohida titul varaq</label>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="n">5</span><h3>Rasm yaratish</h3></div>
+      <label class="f">Manba</label>
+      <select class="i" name="image_provider">
+        <option value="pollinations">Pollinations — kalitsiz, bepul</option>
+        <option value="cloudflare">Cloudflare Workers AI — bepul limit, sifatli</option>
+        <option value="gemini">Gemini rasm modeli</option>
+      </select>
+      <div id="imgKeyBox">
+        <label class="f">Kalit / token <span class="opt" id="imgKeyOpt">(ixtiyoriy)</span></label>
+        <input class="i" name="image_key" placeholder="" spellcheck="false">
+      </div>
+      <div id="cfBox" class="hidden"><label class="f">Cloudflare Account ID</label><input class="i" name="cf_account" placeholder="32 belgili ID"></div>
+      <div class="help" id="imgHelp"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="n">6</span><h3>Kim ishlata oladi</h3></div>
+      <label class="f">Ruxsat berilganlar <span class="opt">(bo'sh = hamma)</span></label>
+      <input class="i" name="allowed_users" placeholder="Masalan: @username, 123456789">
+      <div class="help">Telegram username yoki ID raqamlarini vergul bilan yozing. Bot faqat ularga javob beradi. ID'ni bilish uchun begona odam botga yozsa, bot unga ID'sini ko'rsatadi.</div>
+      <label class="check"><input type="checkbox" name="active" checked> Bot yoqilgan</label>
+    </div>
+
+    <div id="saveMsg"></div>
+    <div class="actions">
+      <button class="btn big" type="submit" id="saveBtn">Saqlash va ishga tushirish</button>
+    </div>
+  </form>
+
+  <div id="afterSave" class="hidden">
+    <div class="card" style="margin-top:16px">
+      <div class="section-title"><span class="n">7</span><h3>Qo'shimcha xizmatlar (MCP)</h3></div>
+      <p class="hint">Tashqi xizmatni o'z kalitingiz bilan ulang: masalan ElevenLabs (ovoz, musiqa, video), qidiruv va boshqalar. Agent ularni kerak bo'lganda o'zi chaqiradi. Pullik xizmatlar sizning hisobingizdan ishlaydi.</p>
+      <div id="mcpList"></div>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">+ Xizmat qo'shish</summary>
+        <form id="mcpForm">
+          <div class="row">
+            <div><label class="f">Nomi</label><input class="i" name="name" placeholder="Masalan: ElevenLabs"></div>
+            <div><label class="f">MCP manzili (URL)</label><input class="i" name="url" placeholder="https://..." required></div>
+          </div>
+          <div class="row">
+            <div><label class="f">Sarlavha nomi</label><input class="i" name="auth_header" value="Authorization"></div>
+            <div><label class="f">Kalit</label><input class="i" name="auth_value" placeholder="API kalitingiz" spellcheck="false"></div>
+          </div>
+          <div class="help">Xizmat qo'llanmasida "MCP server URL" va kalit qanday berilishi yozilgan bo'ladi. "Authorization" uchun kalit avtomatik "Bearer ..." ko'rinishida yuboriladi.</div>
+          <div id="mcpMsg"></div>
+          <div class="actions"><button class="btn" type="submit">Tekshirish va qo'shish</button></div>
+        </form>
+      </details>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="n">8</span><h3>Holat va boshqaruv</h3></div>
+      <div id="statusBox" class="hint">—</div>
+      <div class="actions">
+        <button class="btn secondary sm" id="checkStatus">Holatni tekshirish</button>
+        <button class="btn secondary sm" id="openChat">Saytda sinab ko'rish</button>
+        <button class="btn secondary sm" id="reconnect">Telegram'ga qayta ulash</button>
+        <button class="btn secondary sm" id="clearMem">Barcha xotirani tozalash</button>
+        <button class="btn danger sm" id="deleteBot">Agentni o'chirish</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-chat">
+  <div class="chat">
+    <div class="chat-head">
+      <div><b id="chatName">Agent</b> <span class="meta" style="color:var(--muted);font-size:14px">— saytdagi sinov chati</span></div>
+      <div style="display:flex;gap:6px"><button class="btn sm secondary" id="chatClear">Yangi suhbat</button><button class="btn sm secondary" id="chatBack">← Orqaga</button></div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="chips" id="chips"></div>
+    <form class="composer" id="composer">
+      <label class="attach" title="Fayl biriktirish">📎<input type="file" id="fileInput" multiple hidden accept=".pdf,.docx,.xlsx,.txt,.csv,.md,image/*,audio/*"></label>
+      <textarea id="msgInput" rows="1" placeholder="Xabar yozing..."></textarea>
+      <button class="btn" type="submit" id="sendBtn">Yuborish</button>
+    </form>
+  </div>
+</template>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>
