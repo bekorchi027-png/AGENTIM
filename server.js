@@ -56,6 +56,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const host = req.headers.host || 'localhost';
     const url = new URL(req.url, `http://${host}`);
+    if (url.pathname === '/healthz') { res.writeHead(200, { ...SEC, 'content-type': 'text/plain' }); return res.end('ok'); }
     const m = url.pathname.match(/^\/api\/([a-z]+)\/?$/);
     if (!m) return serveStatic(req, res, url.pathname);
     if (!ROUTES.includes(m[1])) { res.writeHead(404, SEC); return res.end(); }

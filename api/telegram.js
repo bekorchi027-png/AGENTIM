@@ -1,4 +1,5 @@
-import { waitUntil } from '@vercel/functions';
+// Javobni darhol qaytarib, ishni fonda davom ettirish (doimiy ishlaydigan Node serverda)
+const waitUntil = (p) => { p.catch(() => {}); };
 import { getBotById, clearHistory, getChatPrefs, takeRateSlot, markUpdate, cleanupUpdates, DEFAULT_DOC_SETTINGS } from '../lib/db.js';
 import { decrypt, safeEqual } from '../lib/crypto.js';
 import { runAgent } from '../lib/agent.js';

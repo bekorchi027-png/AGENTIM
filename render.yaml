@@ -1,0 +1,20 @@
+# Render Blueprint: bepul (free) veb-xizmat, Frankfurt
+services:
+  - type: web
+    name: agentim
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ENC_KEY
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
