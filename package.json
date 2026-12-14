@@ -1,7 +1,6 @@
 {
   "name": "agentim",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "engines": {
     "node": "22.x"
@@ -18,5 +17,7 @@
   },
   "scripts": {
     "start": "node server.js"
-  }
+  },
+  "license": "MIT",
+  "description": "Shaxsiy AI agent sayti va Telegram boti"
 }
