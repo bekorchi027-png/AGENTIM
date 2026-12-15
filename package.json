@@ -9,9 +9,9 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "docx": "9.16.2",
     "exceljs": "4.4.0",
-    "firebase-admin": "^14.6.0",
     "mammoth": "1.13.1",
     "pdfmake": "0.3.16",
+    "postgres": "^3.4.11",
     "pptxgenjs": "4.0.1",
     "unpdf": "3.1.0"
   },

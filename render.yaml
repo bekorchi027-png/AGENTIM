@@ -16,5 +16,5 @@ services:
         generateValue: true
       - key: SESSION_SECRET
         generateValue: true
-      - key: FIREBASE_SERVICE_ACCOUNT
+      - key: DATABASE_URL
         sync: false
