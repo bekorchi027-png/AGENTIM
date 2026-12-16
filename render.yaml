@@ -11,7 +11,7 @@ services:
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
-        value: "22"
+        value: "24"
       - key: ENC_KEY
         generateValue: true
       - key: SESSION_SECRET
