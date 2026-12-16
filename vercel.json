@@ -5,9 +5,9 @@
   "outputDirectory": "public",
   "regions": ["fra1"],
   "functions": {
-    "api/telegram.js": { "maxDuration": 300, "includeFiles": "fonts/**" },
-    "api/chat.js": { "maxDuration": 300, "includeFiles": "fonts/**" },
-    "api/health.js": { "maxDuration": 60, "includeFiles": "fonts/**" }
+    "api/telegram.js": { "maxDuration": 300, "includeFiles": "{fonts/**,node_modules/pdfkit/js/**}" },
+    "api/chat.js": { "maxDuration": 300, "includeFiles": "{fonts/**,node_modules/pdfkit/js/**}" },
+    "api/health.js": { "maxDuration": 60, "includeFiles": "{fonts/**,node_modules/pdfkit/js/**}" }
   },
   "rewrites": [{ "source": "/healthz", "destination": "/api/health" }],
   "headers": [
