@@ -3,18 +3,46 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "public",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "functions": {
-    "api/telegram.js": { "maxDuration": 300, "includeFiles": "{fonts/**,node_modules/pdfkit/js/**}" },
-    "api/chat.js": { "maxDuration": 300, "includeFiles": "{fonts/**,node_modules/pdfkit/js/**}" },
-    "api/health.js": { "maxDuration": 60, "includeFiles": "{fonts/**,node_modules/pdfkit/js/**}" }
+    "api/telegram.js": {
+      "maxDuration": 300,
+      "includeFiles": "{fonts/**,node_modules/{pdfkit,@noble/ciphers,@noble/hashes,fflate,fontkit,brotli,dfa,restructure,unicode-properties,unicode-trie,linebreak,png-js,xmldoc,sax}/**}"
+    },
+    "api/chat.js": {
+      "maxDuration": 300,
+      "includeFiles": "{fonts/**,node_modules/{pdfkit,@noble/ciphers,@noble/hashes,fflate,fontkit,brotli,dfa,restructure,unicode-properties,unicode-trie,linebreak,png-js,xmldoc,sax}/**}"
+    },
+    "api/health.js": {
+      "maxDuration": 60,
+      "includeFiles": "{fonts/**,node_modules/{pdfkit,@noble/ciphers,@noble/hashes,fflate,fontkit,brotli,dfa,restructure,unicode-properties,unicode-trie,linebreak,png-js,xmldoc,sax}/**}"
+    }
   },
-  "rewrites": [{ "source": "/healthz", "destination": "/api/health" }],
+  "rewrites": [
+    {
+      "source": "/healthz",
+      "destination": "/api/health"
+    }
+  ],
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "X-Frame-Options", "value": "DENY" }
-    ] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
   ]
 }
