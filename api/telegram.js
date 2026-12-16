@@ -1,5 +1,7 @@
-// Javobni darhol qaytarib, ishni fonda davom ettirish (doimiy ishlaydigan Node serverda)
-const waitUntil = (p) => { p.catch(() => {}); };
+// Javobni darhol qaytarib, ishni fonda davom ettirish.
+// Vercel'da funksiya javobdan keyin ham ishni tugatadi; oddiy Node serverda (Render) va'da o'zi davom etadi.
+import { waitUntil as vercelWaitUntil } from '@vercel/functions';
+const waitUntil = (p) => { p.catch(() => {}); try { vercelWaitUntil(p); } catch { /* Vercel emas */ } };
 import { getBotById, clearHistory, getChatPrefs, takeRateSlot, markUpdate, cleanupUpdates, DEFAULT_DOC_SETTINGS } from '../lib/db.js';
 import { decrypt, safeEqual } from '../lib/crypto.js';
 import { runAgent } from '../lib/agent.js';
