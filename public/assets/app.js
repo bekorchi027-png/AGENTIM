@@ -113,7 +113,7 @@
       <button type="button" class="ic del" title="O'chirish" aria-label="O'chirish">×</button>
       <div class="n"></div>`;
     row.querySelector('.nm').value = a.name || '';
-    row.querySelector('.k').placeholder = a.key_masked ? `Saqlangan: ${a.key_masked} (o'zgartirish uchun yangisini yozing)` : 'API kalitini shu yerga qo\'ying';
+    row.querySelector('.k').placeholder = a.key_masked ? `Saqlangan: ${a.key_masked}` : 'API kalitini shu yerga qo\'ying';
     row.querySelector('.up').addEventListener('click', () => { if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); numberApiRows(); });
     row.querySelector('.del').addEventListener('click', () => {
       if ($('#apiRows').children.length === 1) { row.querySelector('.nm').value = ''; row.querySelector('.k').value = ''; row.dataset.id = ''; row.querySelector('.k').placeholder = 'API kalitini shu yerga qo\'ying'; return; }
