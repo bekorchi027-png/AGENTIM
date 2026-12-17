@@ -136,6 +136,26 @@
       .filter((a) => a.name || a.key);
   }
 
+  // ---------- Shaxsiy profil (Telegram Business) holati ----------
+  function renderBizStatus(bot) {
+    const box = $('#bizStatus');
+    if (!box) return;
+    $('#bizBotName').textContent = bot?.tg_username ? `@${bot.tg_username}` : '@botingiz';
+    const b = bot?.business;
+    if (!bot) { box.innerHTML = ''; return; }
+    if (!b?.owner) { box.innerHTML = '<div class="alert warn">Hali profilingizga ulanmagan. Pastdagi qadamlarni bajaring.</div>'; return; }
+    const who = `${esc(b.owner.name || '')}${b.owner.username ? ` (@${esc(b.owner.username)})` : ''}`;
+    box.innerHTML = (b.connected
+      ? `<div class="alert ok">Ulangan: <b>${who}</b>${b.can_reply ? '' : '<br>⚠️ Telegram\'da "Xabarlarga javob berish" ruxsati o\'chiq: bot faqat o\'qiydi.'}</div>`
+      : `<div class="alert warn">${who} profilida bot o'chirilgan yoki uzilgan.</div>`)
+      + '<button type="button" class="btn sm secondary" id="bizReset">Profildan ajratish</button>';
+    $('#bizReset').onclick = async () => {
+      if (!confirm('Bot shaxsiy profilingizdan ajratiladi. Keyin boshqa profilni ulash mumkin bo\'ladi. Davom etasizmi?')) return;
+      try { const d = await api('/api/bots', { body: { action: 'business_reset', id: bot.id } }); state.current = d.bot; renderBizStatus(d.bot); toast('Ajratildi. Telegram sozlamalaridan ham olib tashlang.'); }
+      catch (e) { toast(e.message); }
+    };
+  }
+
   // ---------- Edit ----------
   function fillForm(form, bot) {
     const ds = bot?.doc_settings || { font: 'Times New Roman', font_size: 14, line_spacing: 1.5, margins_cm: { top: 2, bottom: 2, left: 3, right: 1.5 }, align: 'justify', first_line_indent_cm: 1.25, page_numbers: true, page_number_position: 'bottom-center', title_page: false };
@@ -145,6 +165,9 @@
     form.welcome.value = bot?.welcome || '';
     form.allowed_users.value = bot?.allowed_users || '';
     form.active.checked = bot ? bot.active : true;
+    form.business_enabled.checked = bot ? bot.business?.enabled !== false : true;
+    form.away_minutes.value = bot?.business?.away_minutes ?? 5;
+    renderBizStatus(bot);
     if (![...form.ds_font.options].some((o) => o.value === ds.font)) form.ds_font.add(new Option(ds.font, ds.font));
     form.ds_font.value = ds.font;
     form.ds_font_size.value = ds.font_size;
@@ -204,6 +227,8 @@
         welcome: form.welcome.value,
         allowed_users: form.allowed_users.value,
         active: form.active.checked,
+        business_enabled: form.business_enabled.checked,
+        away_minutes: Number(form.away_minutes.value || 0),
         image_provider: form.image_provider.value,
         image_key: form.image_key.value.trim(),
         image_config: { account_id: form.cf_account.value.trim() },

@@ -11,6 +11,7 @@
 .api-rows{display:grid;gap:10px;margin:12px 0}
 .api-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto auto;gap:8px;align-items:center}
 .api-row .n{font-size:13px;color:var(--muted);grid-column:1/-1;margin:-2px 0 0}
+.away{display:flex;align-items:center;gap:10px}.away .i{max-width:120px}
 .api-row .ic{min-width:44px;min-height:44px;border:1px solid var(--line,#ccc);background:transparent;border-radius:10px;cursor:pointer;font-size:18px;color:inherit}
 @media(max-width:560px){.api-row{grid-template-columns:minmax(0,1fr) auto auto}.api-row .k{grid-column:1/-1;grid-row:2}}
 </style>
@@ -139,6 +140,24 @@
       <label class="check"><input type="checkbox" name="active" checked> Bot yoqilgan</label>
     </div>
 
+    <div class="card">
+      <div class="section-title"><span class="n">7</span><h3>Shaxsiy chatlarda o'rningizga javob</h3></div>
+      <p class="hint">Botni Telegram profilingizga ulasangiz, siz band bo'lganingizda shaxsiy chatlaringizda o'rningizga javob beradi.</p>
+      <label class="check"><input type="checkbox" name="business_enabled" checked> O'rnimga javob berish yoqilgan</label>
+      <label class="f">Necha daqiqa yozmasam, o'rnimga javob bersin</label>
+      <div class="away"><input class="i" type="number" name="away_minutes" min="0" max="1440" step="1" inputmode="numeric" value="5" aria-label="Daqiqa"><span>daqiqa</span></div>
+      <div class="help">Siz istalgan chatda yozsangiz, bot shu vaqt davomida jim turadi, shunda ikkalangiz bir vaqtda yozib suhbatni chalkashtirib yubormaysiz. <b>0</b> qo'ysangiz, bot darhol javob beradi. Siz jim turgan paytdagi xabarlarni ham bot eslab qoladi.</div>
+      <div id="bizStatus"></div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Profilga qanday ulanadi?</summary>
+        <ol class="help" style="padding-inline-start:20px">
+          <li>Telegram'da: <b>Sozlamalar → Telegram Business → Chat-botlar</b> (Telegram Premium kerak).</li>
+          <li>Botingiz username'ini yozing: <b id="bizBotName">@botingiz</b>.</li>
+          <li><b>Xabarlarga javob berish</b> ruxsatini yoqing va qaysi chatlarda ishlashini tanlang.</li>
+          <li>Shu sahifani yangilang: yuqorida "Ulangan" yozuvi chiqadi.</li>
+        </ol>
+      </details>
+    </div>
+
     <div id="saveMsg"></div>
     <div class="actions">
       <button class="btn big" type="submit" id="saveBtn">Saqlash va ishga tushirish</button>
@@ -147,7 +166,7 @@
 
   <div id="afterSave" class="hidden">
     <div class="card" style="margin-top:16px">
-      <div class="section-title"><span class="n">7</span><h3>Qo'shimcha xizmatlar (MCP)</h3></div>
+      <div class="section-title"><span class="n">8</span><h3>Qo'shimcha xizmatlar (MCP)</h3></div>
       <p class="hint">Tashqi xizmatni o'z kalitingiz bilan ulang: masalan ElevenLabs (ovoz, musiqa, video), qidiruv va boshqalar. Agent ularni kerak bo'lganda o'zi chaqiradi. Pullik xizmatlar sizning hisobingizdan ishlaydi.</p>
       <div id="mcpList"></div>
       <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">+ Xizmat qo'shish</summary>

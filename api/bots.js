@@ -3,7 +3,7 @@ import { DEFAULT_DOC_SETTINGS, getBotById, listBotsByUser, findBotByTgId, saveBo
 import { encrypt, decrypt, mask, randomToken } from '../lib/crypto.js';
 import { json, err, readJson, currentUser, sameOrigin, appUrl } from '../lib/http.js';
 import { testKey, PROVIDERS, botApis, resolveApi } from '../lib/ai.js';
-import { setupWebhook, removeWebhook, webhookInfo } from '../lib/telegram.js';
+import { setupWebhook, removeWebhook, webhookInfo, WEBHOOK_UPDATES } from '../lib/telegram.js';
 
 const MAX_BOTS = 10;
 const MAX_APIS = 10;
@@ -30,6 +30,13 @@ function publicBot(b) {
     image_config: b.image_config || {},
     image_key_masked: b.image_key_enc ? mask(decrypt(b.image_key_enc)) : '',
     active: b.active,
+    business: {
+      enabled: b.business_enabled !== false,
+      away_minutes: Number.isFinite(Number(b.away_minutes)) ? Number(b.away_minutes) : 5,
+      connected: Boolean(b.biz_conn?.enabled),
+      can_reply: Boolean(b.biz_conn?.can_reply),
+      owner: b.biz_conn ? { name: b.biz_conn.name, username: b.biz_conn.username } : null,
+    },
     created_at: b.created_at,
     stats,
   };
@@ -86,9 +93,22 @@ export async function POST(request) {
       const bot = await ownBot(user.id, body.id);
       if (!bot) return err('Bot topilmadi', 404);
       if (!bot.tg_token_enc) return json({ ok: true, status: 'no_token' });
-      const info = await webhookInfo(decrypt(bot.tg_token_enc));
-      const r = info.result || {};
+      const token = decrypt(bot.tg_token_enc);
+      let info = await webhookInfo(token);
+      let r = info.result || {};
+      // Eski ulanishlarda Telegram Business xabarlari yoqilmagan: webhook'ni yangilab qo'yamiz
+      if (r.url && bot.active && WEBHOOK_UPDATES.some((u) => !(r.allowed_updates || ['message']).includes(u))) {
+        await setupWebhook(token, r.url, bot.webhook_secret).catch(() => {});
+        info = await webhookInfo(token);
+        r = info.result || {};
+      }
       return json({ ok: true, status: r.url ? 'connected' : 'not_connected', pending: r.pending_update_count || 0, last_error: r.last_error_message || null, last_error_at: r.last_error_date ? new Date(r.last_error_date * 1000).toISOString() : null });
+    }
+    if (action === 'business_reset') {
+      const bot = await ownBot(user.id, body.id);
+      if (!bot) return err('Bot topilmadi', 404);
+      await saveBot({ id: bot.id, biz_owner_id: null, biz_conn: null }, false);
+      return json({ ok: true, bot: publicBot(await getBotById(bot.id)) });
     }
     if (action === 'clear_memory') {
       const bot = await ownBot(user.id, body.id);
@@ -198,6 +218,8 @@ export async function POST(request) {
       image_key_enc: imageKeyNew ? encrypt(imageKeyNew) : (body.clear_image_key ? null : existing?.image_key_enc || null),
       image_config: imageConfig,
       active,
+      business_enabled: body.business_enabled == null ? (existing ? existing.business_enabled !== false : true) : Boolean(body.business_enabled),
+      away_minutes: body.away_minutes == null ? (existing?.away_minutes ?? 5) : Math.min(Math.max(Math.round(Number(body.away_minutes) || 0), 0), 1440),
     };
     const saved = await saveBot(values, !existing);
     return json({ ok: true, bot: publicBot(saved), models: keyInfo?.models || null, telegram: tgResult });
