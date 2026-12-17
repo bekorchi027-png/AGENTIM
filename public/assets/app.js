@@ -93,7 +93,7 @@
       const pill = !b.active ? '<span class="pill off">O\'chiq</span>' : b.tg_username ? '<span class="pill on">● Ishlayapti</span>' : '<span class="pill warn">Faqat sayt</span>';
       return `<div class="bot-card">
         <div class="name"><span>${esc(b.name)}</span>${pill}</div>
-        <div class="meta">${tg} · ${esc(state.providers?.[b.provider]?.label || b.provider)}</div>
+        <div class="meta">${tg} · ${esc((b.apis || []).map((a) => a.name).join(', ') || state.providers?.[b.provider]?.label || b.provider)}</div>
         <div class="stats"><span>💬 <b>${b.stats?.messages || 0}</b> xabar</span><span>👥 <b>${b.stats?.chats || 0}</b> suhbatdosh</span></div>
         <div class="btns"><button class="btn sm" data-chat="${b.id}">Sinab ko'rish</button><button class="btn sm secondary" data-edit="${b.id}">Sozlash</button></div>
       </div>`;
@@ -102,13 +102,45 @@
     list.querySelectorAll('[data-chat]').forEach((b) => b.addEventListener('click', () => showChat(state.bots.find((x) => x.id === b.dataset.chat))));
   }
 
+  // ---------- API qatorlari (nomini foydalanuvchi yozadi, xohlagancha qo'shadi) ----------
+  function addApiRow(a) {
+    const row = document.createElement('div');
+    row.className = 'api-row';
+    row.dataset.id = a.id || '';
+    row.innerHTML = `<input class="i nm" list="apiNames" placeholder="Nomi, masalan Gemini" aria-label="API nomi" spellcheck="false">
+      <input class="i k" type="password" autocomplete="off" spellcheck="false" aria-label="API kaliti">
+      <button type="button" class="ic up" title="Yuqoriga" aria-label="Yuqoriga">↑</button>
+      <button type="button" class="ic del" title="O'chirish" aria-label="O'chirish">×</button>
+      <div class="n"></div>`;
+    row.querySelector('.nm').value = a.name || '';
+    row.querySelector('.k').placeholder = a.key_masked ? `Saqlangan: ${a.key_masked} (o'zgartirish uchun yangisini yozing)` : 'API kalitini shu yerga qo\'ying';
+    row.querySelector('.up').addEventListener('click', () => { if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); numberApiRows(); });
+    row.querySelector('.del').addEventListener('click', () => {
+      if ($('#apiRows').children.length === 1) { row.querySelector('.nm').value = ''; row.querySelector('.k').value = ''; row.dataset.id = ''; row.querySelector('.k').placeholder = 'API kalitini shu yerga qo\'ying'; return; }
+      row.remove(); numberApiRows();
+    });
+    row.dataset.label = a.label && a.label !== a.name ? a.label : '';
+    $('#apiRows').appendChild(row);
+    numberApiRows();
+  }
+  function renderApiRows(list) { $('#apiRows').innerHTML = ''; list.forEach(addApiRow); }
+  function numberApiRows() {
+    [...$('#apiRows').children].forEach((r, i) => {
+      r.querySelector('.n').textContent = (i === 0 ? '1 — asosiy' : `${i + 1} — zaxira`) + (r.dataset.label ? ` · ${r.dataset.label}` : '');
+      r.querySelector('.up').disabled = i === 0;
+    });
+    $('#addApi').disabled = $('#apiRows').children.length >= 10;
+  }
+  function readApiRows() {
+    return [...$('#apiRows').children].map((r) => ({ id: r.dataset.id || undefined, name: r.querySelector('.nm').value.trim(), key: r.querySelector('.k').value.trim() }))
+      .filter((a) => a.name || a.key);
+  }
+
   // ---------- Edit ----------
   function fillForm(form, bot) {
     const ds = bot?.doc_settings || { font: 'Times New Roman', font_size: 14, line_spacing: 1.5, margins_cm: { top: 2, bottom: 2, left: 3, right: 1.5 }, align: 'justify', first_line_indent_cm: 1.25, page_numbers: true, page_number_position: 'bottom-center', title_page: false };
     form.name.value = bot?.name || 'Mening agentim';
-    form.provider.value = bot?.provider || 'gemini';
-    form.model.value = bot?.model || '';
-    form.base_url.value = bot?.base_url || '';
+    renderApiRows(bot?.apis?.length ? bot.apis : [{ name: 'Gemini' }]);
     form.system_prompt.value = bot?.system_prompt || '';
     form.welcome.value = bot?.welcome || '';
     form.allowed_users.value = bot?.allowed_users || '';
@@ -127,15 +159,11 @@
     form.cf_account.value = bot?.image_config?.account_id || '';
     if (bot) {
       form.tg_token.placeholder = bot.has_tg_token ? `Saqlangan: ${bot.tg_token_masked} (o'zgartirish uchun yangisini yozing)` : '123456789:AAH...';
-      form.api_key.placeholder = bot.api_key_masked ? `Saqlangan: ${bot.api_key_masked} (o'zgartirish uchun yangisini yozing)` : 'Kalitni shu yerga qo\'ying';
       form.image_key.placeholder = bot.image_key_masked ? `Saqlangan: ${bot.image_key_masked}` : '';
     }
   }
 
   function syncProvider(form) {
-    const p = form.provider.value;
-    $('#keyHelp').innerHTML = KEY_HELP[p] || '';
-    $('#baseUrlBox').classList.toggle('hidden', p !== 'custom');
     const ip = form.image_provider.value;
     $('#imgHelp').innerHTML = IMG_HELP[ip] || '';
     $('#cfBox').classList.toggle('hidden', ip !== 'cloudflare');
@@ -151,7 +179,11 @@
     $('#backBtn').addEventListener('click', () => showList());
     fillForm(form, bot);
     syncProvider(form);
-    form.provider.addEventListener('change', () => { form.model.value = ''; syncProvider(form); });
+    $('#addApi').addEventListener('click', () => {
+      if ($('#apiRows').children.length >= 10) return;
+      addApiRow({});
+      $('#apiRows').lastElementChild.querySelector('.nm').focus();
+    });
     form.image_provider.addEventListener('change', () => syncProvider(form));
     $('#presets').innerHTML = PRESETS.map((p, i) => `<button type="button" class="chip" data-p="${i}">${esc(p[0])}</button>`).join('');
     $('#presets').querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => { form.system_prompt.value = PRESETS[Number(b.dataset.p)][1]; }));
@@ -167,10 +199,7 @@
         id: state.current?.id,
         name: form.name.value,
         tg_token: form.tg_token.value.trim(),
-        provider: form.provider.value,
-        api_key: form.api_key.value.trim(),
-        model: form.model.value.trim(),
-        base_url: form.base_url.value.trim(),
+        apis: readApiRows(),
         system_prompt: form.system_prompt.value,
         welcome: form.welcome.value,
         allowed_users: form.allowed_users.value,
@@ -189,14 +218,13 @@
         const isNew = !state.current;
         state.current = d.bot;
         fillForm(form, d.bot);
-        form.tg_token.value = ''; form.api_key.value = ''; form.image_key.value = '';
-        if (d.models?.length) $('#modelList').innerHTML = d.models.map((m) => `<option value="${esc(m)}">`).join('');
+        form.tg_token.value = ''; form.image_key.value = '';
         $('#editTitle').textContent = d.bot.name;
         $('#saveBtn').textContent = 'Saqlash';
         const tgLine = d.bot.tg_username
           ? `Telegram'da oching: <a href="https://t.me/${esc(d.bot.tg_username)}" target="_blank"><b>@${esc(d.bot.tg_username)}</b></a> va /start bosing.`
           : 'Telegram token qo\'yilmagan, agent hozircha faqat saytdagi chatda ishlaydi.';
-        alertBox($('#saveMsg'), 'ok', `✅ ${isNew ? 'Agent yaratildi va ishga tushdi!' : 'Saqlandi.'} Model: <b>${esc(d.bot.model)}</b>.<br>${tgLine}`);
+        alertBox($('#saveMsg'), 'ok', `✅ ${isNew ? 'Agent yaratildi va ishga tushdi!' : 'Saqlandi.'} AI: <b>${esc((d.bot.apis || []).map((a) => `${a.name} (${a.model || a.label})`).join(' → '))}</b>.<br>${tgLine}`);
         showAfterSave(d.bot);
       } catch (err) {
         alertBox($('#saveMsg'), 'bad', esc(err.message));

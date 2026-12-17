@@ -6,6 +6,14 @@
 <title>Kabinet — Agentim</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
 <link rel="stylesheet" href="/assets/style.css">
+
+<style>
+.api-rows{display:grid;gap:10px;margin:12px 0}
+.api-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto auto;gap:8px;align-items:center}
+.api-row .n{font-size:13px;color:var(--muted);grid-column:1/-1;margin:-2px 0 0}
+.api-row .ic{min-width:44px;min-height:44px;border:1px solid var(--line,#ccc);background:transparent;border-radius:10px;cursor:pointer;font-size:18px;color:inherit}
+@media(max-width:560px){.api-row{grid-template-columns:minmax(0,1fr) auto auto}.api-row .k{grid-column:1/-1;grid-row:2}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -64,21 +72,11 @@
 
     <div class="card">
       <div class="section-title"><span class="n">2</span><h3>AI (sun'iy intellekt)</h3></div>
-      <label class="f">Xizmat</label>
-      <select class="i" name="provider">
-        <option value="gemini">Google Gemini — bepul, tavsiya etiladi</option>
-        <option value="groq">Groq — bepul, juda tez</option>
-        <option value="openrouter">OpenRouter — bepul modellar</option>
-        <option value="custom">Boshqa (OpenAI-mos API)</option>
-      </select>
-      <label class="f">API kaliti</label>
-      <input class="i" name="api_key" placeholder="Kalitni shu yerga qo'ying" spellcheck="false">
-      <div class="help" id="keyHelp"></div>
-      <div id="baseUrlBox" class="hidden"><label class="f">Base URL</label><input class="i" name="base_url" placeholder="https://.../v1"></div>
-      <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">Qo'shimcha: model nomi</summary>
-        <label class="f">Model <span class="opt">(bo'sh qolsa, eng mosi tanlanadi)</span></label>
-        <input class="i" name="model" list="modelList" placeholder="avtomatik"><datalist id="modelList"></datalist>
-      </details>
+      <p class="hint">API nomini yozing va kalitini qo'ying. Xohlagancha qo'shishingiz mumkin: birinchisi asosiy, u limitga yetsa yoki ishlamay qolsa, agent suhbatni keyingisi bilan davom ettiradi.</p>
+      <div id="apiRows" class="api-rows"></div>
+      <button type="button" class="btn sm secondary" id="addApi">+ API qo'shish</button>
+      <datalist id="apiNames"><option value="Gemini"><option value="Groq"><option value="OpenRouter"><option value="Cerebras"><option value="Mistral"></datalist>
+      <div class="help" id="keyHelp">Nomi: <b>Gemini, Groq, OpenRouter, Cerebras, Mistral</b> yoki boshqa xizmat bo'lsa, uning manzili (<code>https://.../v1</code>). Xizmat turi kalitdan avtomatik aniqlanadi.<br>Bepul kalitlar: <a href="https://aistudio.google.com/apikey" target="_blank">Gemini</a> · <a href="https://console.groq.com/keys" target="_blank">Groq</a> · <a href="https://openrouter.ai/keys" target="_blank">OpenRouter</a> · <a href="https://cloud.cerebras.ai/" target="_blank">Cerebras</a> · <a href="https://console.mistral.ai/api-keys" target="_blank">Mistral</a></div>
     </div>
 
     <div class="card">

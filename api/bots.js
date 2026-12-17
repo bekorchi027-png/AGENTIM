@@ -2,10 +2,11 @@ import crypto from 'node:crypto';
 import { DEFAULT_DOC_SETTINGS, getBotById, listBotsByUser, findBotByTgId, saveBot, deleteBot, clearAllHistory } from '../lib/db.js';
 import { encrypt, decrypt, mask, randomToken } from '../lib/crypto.js';
 import { json, err, readJson, currentUser, sameOrigin, appUrl } from '../lib/http.js';
-import { testKey, PROVIDERS } from '../lib/ai.js';
+import { testKey, PROVIDERS, botApis, resolveApi } from '../lib/ai.js';
 import { setupWebhook, removeWebhook, webhookInfo } from '../lib/telegram.js';
 
 const MAX_BOTS = 10;
+const MAX_APIS = 10;
 
 function publicBot(b) {
   const stats = { messages: b.stats_messages || 0, chats: b.stats_chats || 0, last_at: b.last_at || null };
@@ -20,6 +21,7 @@ function publicBot(b) {
     model: b.model,
     base_url: b.base_url,
     api_key_masked: b.api_key_enc ? mask(decrypt(b.api_key_enc)) : '',
+    apis: botApis(b).map((a) => ({ id: a.id, name: a.name, provider: a.provider, label: PROVIDERS[a.provider]?.label || a.provider, model: a.model || '', key_masked: mask(decrypt(a.key_enc)) })),
     system_prompt: b.system_prompt || '',
     welcome: b.welcome || '',
     allowed_users: b.allowed_users || '',
@@ -104,22 +106,48 @@ export async function POST(request) {
       if (n >= MAX_BOTS) return err(`Bitta akkauntda ${MAX_BOTS} tagacha bot bo'lishi mumkin`);
     }
     const id = existing?.id || crypto.randomUUID();
-    const provider = PROVIDERS[body.provider] ? body.provider : (existing?.provider || 'gemini');
     const name = String(body.name || existing?.name || 'Mening agentim').trim().slice(0, 60);
-    const apiKeyNew = String(body.api_key || '').trim();
-    const apiKey = apiKeyNew || (existing?.api_key_enc ? decrypt(existing.api_key_enc) : '');
-    if (!apiKey) return err('AI kaliti (API key) kerak');
-    const baseUrl = provider === 'custom' ? String(body.base_url || '').trim() : null;
-    if (provider === 'custom' && !/^https:\/\//.test(baseUrl || '')) return err('Base URL https:// bilan boshlanishi kerak');
-    let model = String(body.model || '').trim() || existing?.model || PROVIDERS[provider].defaultModel;
-    if (existing && existing.provider !== provider && !body.model) model = PROVIDERS[provider].defaultModel;
+    let provider, model, baseUrl, apiKeyEnc, apis = null, keyInfo = null;
+    if (Array.isArray(body.apis)) {
+      // ---- Yangi usul: foydalanuvchi API nomini o'zi yozadi, xohlagancha qo'shadi ----
+      if (body.apis.length > MAX_APIS) return err(`Bitta agentga ${MAX_APIS} tagacha API qo'shish mumkin`);
+      const prev = existing ? botApis(existing) : [];
+      apis = [];
+      for (const [i, a] of body.apis.entries()) {
+        const apiName = String(a?.name || '').trim().slice(0, 120);
+        const keyNew = String(a?.key || '').trim();
+        const old = a?.id ? prev.find((x) => x.id === a.id) : null;
+        if (!apiName && !keyNew) continue;
+        if (!apiName) return err(`${i + 1}-qator: API nomini yozing (masalan: Gemini)`);
+        if (!keyNew && !old) return err(`"${apiName}": kalitni kiriting`);
+        if (!keyNew) { apis.push({ ...old, name: apiName }); continue; }
+        if (apis.some((x) => decrypt(x.key_enc) === keyNew)) return err(`"${apiName}": bu kalit ro'yxatda allaqachon bor`);
+        const r = await resolveApi({ name: apiName, apiKey: keyNew });
+        if (!r.ok) return err(`"${apiName}": ${r.error || 'kalit ishlamadi'}`);
+        apis.push({ id: old?.id || crypto.randomUUID().slice(0, 8), name: apiName, provider: r.provider, model: r.model || '', base_url: r.baseUrl || null, key_enc: encrypt(keyNew) });
+        keyInfo = r;
+      }
+      if (!apis.length) return err('Kamida bitta AI API qo\'shing');
+      ({ provider, model } = apis[0]);
+      baseUrl = apis[0].base_url;
+      apiKeyEnc = apis[0].key_enc;
+    } else {
+      provider = PROVIDERS[body.provider] ? body.provider : (existing?.provider || 'gemini');
+      const apiKeyNew = String(body.api_key || '').trim();
+      const apiKey = apiKeyNew || (existing?.api_key_enc ? decrypt(existing.api_key_enc) : '');
+      if (!apiKey) return err('AI kaliti (API key) kerak');
+      baseUrl = provider === 'custom' ? String(body.base_url || '').trim() : null;
+      if (provider === 'custom' && !/^https:\/\//.test(baseUrl || '')) return err('Base URL https:// bilan boshlanishi kerak');
+      model = String(body.model || '').trim() || existing?.model || PROVIDERS[provider].defaultModel;
+      if (existing && existing.provider !== provider && !body.model) model = PROVIDERS[provider].defaultModel;
 
-    const mustTest = apiKeyNew || !existing || existing.provider !== provider || existing.model !== model || existing.base_url !== baseUrl;
-    let keyInfo = null;
-    if (mustTest) {
-      keyInfo = await testKey({ provider, apiKey, model, baseUrl });
-      if (!keyInfo.ok) return err(keyInfo.error || 'AI kaliti ishlamadi');
-      model = keyInfo.model || model;
+      const mustTest = apiKeyNew || !existing || existing.provider !== provider || existing.model !== model || existing.base_url !== baseUrl;
+      if (mustTest) {
+        keyInfo = await testKey({ provider, apiKey, model, baseUrl });
+        if (!keyInfo.ok) return err(keyInfo.error || 'AI kaliti ishlamadi');
+        model = keyInfo.model || model;
+      }
+      apiKeyEnc = encrypt(apiKey);
     }
 
     const imageProvider = ['pollinations', 'cloudflare', 'gemini'].includes(body.image_provider) ? body.image_provider : (existing?.image_provider || 'pollinations');
@@ -160,7 +188,8 @@ export async function POST(request) {
       provider,
       model,
       base_url: baseUrl,
-      api_key_enc: encrypt(apiKey),
+      api_key_enc: apiKeyEnc,
+      ...(apis ? { apis } : {}),
       system_prompt: String(body.system_prompt ?? existing?.system_prompt ?? '').slice(0, 8000),
       welcome: String(body.welcome ?? existing?.welcome ?? '').slice(0, 3000),
       allowed_users: allowed,
